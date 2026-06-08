@@ -1,0 +1,13 @@
+﻿<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page isELIgnored="false" %><%@ page import="com.apartment.dto.SessionUserDTO" %>
+<% SessionUserDTO u=(SessionUserDTO)session.getAttribute("currentUser"); if(u==null){response.sendRedirect(request.getContextPath()+"/login");return;} String ctx=request.getContextPath(); %>
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Shift Change Requests - Apartment Management</title><link rel="stylesheet" href="<%=ctx%>/css/design-system.css"></head><body>
+<div class="app-shell"><div class="promo-banner">Apartment Management / Shift Change Requests</div>
+<nav class="top-nav"><a class="brand-mark" ><span class="brand-symbol">AM</span><span>Apartment Manager</span></a><div class="nav-links"><a class="nav-link" >Dashboard</a><a class="nav-link is-active" >Shift Changes</a></div><div class="nav-actions"><span style="display:flex;align-items:center;gap:6px;"><span class="status-dot active"></span><%=u.getName()%></span><a class="pill pill-danger pill-sm" >Logout</a></div></nav>
+<div class="app-body"><aside class="sidebar"><div class="sidebar-section"><div class="sidebar-header">Management</div><a class="sidebar-item is-active" ><span class="icon">&#128257;</span><span>Shift Changes</span></a><a class="sidebar-item" ><span class="icon">&#128197;</span><span>Schedules</span></a></div></aside>
+<main class="main-content">
+<div class="page-header"><div><div class="eyebrow">Administration</div><h1 class="page-title">Shift Change Requests</h1><p class="page-subtitle">Duyet yeu cau doi ca cua bao ve</p></div></div>
+<div class="filter-bar"><select class="text-input"><option>Tat ca trang thai</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select><button class="pill pill-primary pill-sm">Loc</button></div>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Bao ve yeu cau</th><th>Bao ve thay the</th><th>Ca truc</th><th>Ngay</th><th>Toa nha</th><th>Trang thai</th><th>Ngay gui</th><th>Thao tac</th></tr></thead>
+<tbody><tr><td>Nguyen Van B</td><td>Le Van C</td><td>Sang (06:00-12:00)</td><td>09/06/2026</td><td>Building A</td><td><span class="badge badge-yellow">PENDING</span></td><td>07/06/2026</td><td><div style="display:flex;gap:4px;"><button class="pill pill-accent pill-sm" onclick="alert('Da duyet')">Duyet</button><button class="pill pill-danger pill-sm" onclick="alert('Da tu choi')">Tu choi</button></div></td></tr></tbody></table></div>
+</main></div></div></body></html>
