@@ -68,7 +68,7 @@ public class AuthenticationFilter implements Filter {
             sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, error);
         } else {
             // Redirect to login page for web requests
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            response.sendRedirect(request.getContextPath() + "/login");
         }
     }
 

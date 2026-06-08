@@ -28,6 +28,14 @@
             <http-method>PUT</http-method>
             <http-method>DELETE</http-method>
         </web-resource-collection>
+        <web-resource-collection>
+            <web-resource-name>Protected Resources - Uncovered Methods</web-resource-name>
+            <url-pattern>/api/v1/admin/*</url-pattern>
+            <http-method-omission>GET</http-method-omission>
+            <http-method-omission>POST</http-method-omission>
+            <http-method-omission>PUT</http-method-omission>
+            <http-method-omission>DELETE</http-method-omission>
+        </web-resource-collection>
         <auth-constraint>
             <role-name>ADMIN</role-name>
             <role-name>MANAGEMENT</role-name>
@@ -73,4 +81,5 @@
     </mime-mapping>
 
 </web-app>
+
 

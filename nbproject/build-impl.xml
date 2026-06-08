@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project name="ApartmentManagement-impl" basedir="..">
+    <!-- ========== Properties ========== -->
+    <property file="nbproject/project.properties" />
+    <property name="src.dir" value="my-project/backend/src/main/java" />
+    <property name="web.dir" value="my-project/backend/src/main/webapp" />
+    <property name="build.dir" value="my-project/backend/build" />
+    <property name="build.classes.dir" value="${build.dir}/web/WEB-INF/classes" />
+    <property name="build.web.dir" value="${build.dir}/web" />
+    <property name="dist.dir" value="my-project/backend/dist" />
+    <property name="dist.war" value="${dist.dir}/apartment-web.war" />
+    <property name="lib.dir" value="${web.dir}/WEB-INF/lib" />
+    <property name="tomcat.home" value="C:/Program Files/Apache Software Foundation/Tomcat 10.1" />
+    <property name="tomcat.lib" value="${tomcat.home}/lib" />
+
+    <path id="compile.classpath">
+        <fileset dir="${lib.dir}" includes="*.jar" />
+        <fileset dir="${tomcat.lib}" includes="*.jar" />
+    </path>
+
+    <!-- ========== Targets ========== -->
+    <target name="-pre-init">
+        <mkdir dir="${build.classes.dir}" />
+        <mkdir dir="${dist.dir}" />
+    </target>
+
+    <target name="-pre-compile" depends="-pre-init">
+        <mkdir dir="${build.classes.dir}" />
+    </target>
+
+    <target name="-do-compile">
+        <javac srcdir="${src.dir}"
+               destdir="${build.classes.dir}"
+               classpathref="compile.classpath"
+               encoding="UTF-8"
+               source="17"
+               target="17"
+               debug="true"
+               includeantruntime="false"
+               fork="true" />
+    </target>
+
+    <target name="-do-compile-single">
+        <javac srcdir="${src.dir}"
+               destdir="${build.classes.dir}"
+               classpathref="compile.classpath"
+               encoding="UTF-8"
+               source="17"
+               target="17"
+               debug="true"
+               includeantruntime="false"
+               fork="true">
+            <include name="${include}.java" />
+        </javac>
+    </target>
+
+    <target name="-do-dist">
+        <copy todir="${build.web.dir}" preservelastmodified="true">
+            <fileset dir="${web.dir}" excludes="WEB-INF/classes/**" />
+        </copy>
+        <war destfile="${dist.war}" webxml="${web.dir}/WEB-INF/web.xml">
+            <fileset dir="${build.web.dir}" />
+            <lib dir="${lib.dir}" />
+            <classes dir="${build.classes.dir}" />
+        </war>
+    </target>
+
+    <target name="-do-clean">
+        <delete dir="${build.dir}" />
+        <delete dir="${dist.dir}" />
+    </target>
+
+    <target name="compile" depends="-pre-compile, -do-compile" />
+    <target name="dist" depends="compile, -do-dist" />
+    <target name="clean" depends="-do-clean" />
+</project>
