@@ -1,0 +1,55 @@
+# agentignore - Rào chắn Context cho AI Agent
+# Dự án: Java Servlet + JSP + SQL Server 2022 + Apache Ant
+# File này chặn AI đọc các file không mang lại giá trị logic để tiết kiệm Token [1].
+
+# 1. Build artifacts & Compiled code (Thư mục do Ant build ra)
+build/
+dist/
+classes/
+WEB-INF/classes/
+*.class
+*.war
+*.ear
+
+# 2. Dependencies & Libraries (Tránh AI cố đọc mã nhị phân của thư viện)
+lib/
+WEB-INF/lib/
+*.jar
+
+# 3. Logs & Debug noise (Tránh làm nhiễu Context Window)
+logs/
+*.log
+catalina.out
+hs_err_pid*.log
+
+# 4. IDE Configuration (Cấu hình local của từng người)
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.vscode/
+
+# 5. Version Control
+.git/
+.gitignore
+
+# 6. Binary, Media & Assets (AI không thể và không cần đọc ảnh/tài liệu)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.pdf
+*.zip
+*.woff
+*.ttf
+
+# 7. Sensitive Data (Bảo vệ thông tin nhạy cảm tuyệt đối) [3]
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.truststore
+secrets/

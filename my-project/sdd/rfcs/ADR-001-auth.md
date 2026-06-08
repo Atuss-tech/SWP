@@ -1,249 +1,29 @@
-# ADR-001 — Why Session-Based Authentication Was Chosen Instead of JWT
-
-**Status:** Accepted
-**Date:** 2026-06-04
-**Decision Makers:** Tech Lead
-
----
-
-# Context
-
-The HomeX Apartment Management System is designed as:
-
-* Internal Web Application
-* Browser-based access
-* Java Servlet/JSP architecture
-* Moderate number of users
-* No Mobile Application
-* No Microservices
-* No API Gateway
-
-During architecture planning, the team evaluated two authentication approaches:
-
-1. Session-Based Authentication
-2. JWT-Based Authentication
-
----
-
-# Decision
-
-The project adopts:
-
-**Session-Based Authentication**
-
-and
-
-**DOES NOT use JWT**
-
-throughout the system.
-
----
-
-# Reasons
-
-## 1. Better Fit for the Current Architecture
-
-The application is built with:
-
-* Servlet
-* JSP
-* Server-Side Rendering (SSR)
-
-This architecture naturally integrates with HttpSession.
-
-Example:
-
-```java
-session.setAttribute("user", account);
-```
-
-Retrieve current user:
-
-```java
-Account user =
-(Account) session.getAttribute("user");
-```
-
-No token generation or validation is required.
-
----
-
-## 2. Simpler Implementation
-
-Session Authentication requires:
-
-* Login
-* Create session
-* Logout
-* Destroy session
-
-JWT Authentication typically requires:
-
-* Access Token
-* Refresh Token
-* Token Rotation
-* Token Revocation
-* Token Blacklist
-
-This introduces additional complexity that is unnecessary for the current project scope.
-
----
-
-## 3. Immediate Logout
-
-With Session Authentication:
-
-```java
-session.invalidate();
-```
-
-The user is logged out instantly.
-
-With JWT:
-
-* Tokens remain valid until expiration.
-* Immediate logout requires token blacklisting or revocation mechanisms.
-
-This increases implementation and maintenance complexity.
-
----
-
-## 4. Easier Account Suspension
-
-When an administrator disables an account:
-
-```sql
-status = 'INACTIVE'
-```
-
-The next request can invalidate the user's session:
-
-```java
-session.invalidate();
-```
-
-Access is revoked immediately.
-
-With JWT, the system would require:
-
-* Token blacklist
-* Token revocation strategy
-
-or
-
-* Very short token lifetimes
-
-to achieve similar behavior.
-
----
-
-## 5. Simpler RBAC Integration
-
-The system uses predefined roles:
-
-* Admin
-* Manager
-* Receptionist
-* Accountant
-* Resident
-
-Role information can be stored directly in the session:
-
-```java
-session.setAttribute("role", role);
-```
-
-Authorization checks become straightforward:
-
-```java
-if(role != ADMIN)
-```
-
-No token parsing or claim extraction is required.
-
----
-
-## 6. No Requirement for Stateless Authentication
-
-JWT is most beneficial in environments involving:
-
-* Mobile Applications
-* Single Page Applications (SPA)
-* Microservices
-* Public APIs
-* Distributed Authentication Systems
-
-The current project does not have these requirements.
-
----
-
-## 7. Reduced Security Complexity
-
-JWT implementations commonly introduce risks such as:
-
-* Insecure LocalStorage usage
-* Token leakage
-* Refresh token compromise
-* Improper token revocation
-
-Session Authentication combined with:
-
-```http
-HttpOnly
-Secure
-SameSite
-```
-
-provides a simpler and safer solution for an internal web application.
-
----
-
-# Consequences
-
-## Advantages
-
-* Simpler architecture
-* Easier maintenance
-* Easier debugging
-* Immediate logout support
-* Straightforward RBAC implementation
-* Lower development cost
-
-## Disadvantages
-
-* Requires server-side session storage
-* Less suitable for horizontal scaling
-* Not ideal for mobile-first architectures
-* Not ideal for large distributed systems
-
-These trade-offs are acceptable within the project's scope.
-
----
-
-# Rules For AI Agents
-
-AI MUST:
-
-* Use Session-Based Authentication
-* Use HttpSession
-* Use Authorization Filter or Interceptor
-* Implement Role-Based Access Control (RBAC)
-* Follow the authentication architecture defined in this ADR
-
-AI MUST NOT:
-
-* Recommend JWT Authentication
-* Recommend Access Tokens
-* Recommend Refresh Tokens
-* Recommend OAuth2 as the primary authentication mechanism
-* Recommend Stateless Authentication
-
-unless a newer ADR explicitly supersedes this decision.
-
----
-
-# References
-
-* ADR-000: Technology Stack Selection
-* CONSTITUTION.md
-* Architecture Decision Log
+# ADR-001: Chiến lược Xác thực và Bảo mật (Authentication Strategy)
+# Status: ACCEPTED
+# Date: 2026-06-08
+# Owner: @tech-lead
+
+## 1. Bối cảnh (Context)
+Hệ thống sử dụng kiến trúc Server-Side Rendering (SSR) với Java Servlet và JSP. Chúng ta cần thiết lập một cơ chế xác thực (Login/Logout) và quản lý phiên (Session) an toàn, tuân thủ nghiêm ngặt các quy tắc bảo mật từ layer 1 và layer 2, đồng thời KHÔNG sử dụng các framework cấp cao như Spring Security.
+
+## 2. Các phương án đã xem xét (Options Considered)
+- **Phương án 1:** Băm mật khẩu bằng MD5 hoặc Bcrypt + quản lý bằng `HttpSession` mặc định. (BỊ LOẠI do vi phạm luật bảo mật cấm dùng MD5/Bcrypt).
+- **Phương án 2:** Trả về JWT (JSON Web Token) cho Client và lưu ở LocalStorage. (BỊ LOẠI vì mô hình của chúng ta là JSP/Servlet render HTML trực tiếp tại server, dùng JWT sẽ gây phức tạp không cần thiết và dễ dính lỗi XSS).
+- **Phương án 3:** Băm mật khẩu bằng **Argon2id** + Quản lý phiên bằng `HttpSession` (JSESSIONID) với cấu hình cookie bảo mật (HttpOnly).
+
+## 3. Quyết định (Decision)
+Chúng tôi chọn **Phương án 3**.
+AI Agent bắt buộc phải tuân thủ các quy tắc triển khai sau:
+- **Thuật toán băm mật khẩu:** BẮT BUỘC dùng thuật toán `argon2id` (memory: 64MB, time: 3, threads: 4). Tuyệt đối cấm lưu plaintext, MD5 hay Bcrypt.
+- **Độ dài mật khẩu:** Tối thiểu 12 ký tự (phải validate ngay tại Servlet trước khi chọc xuống DB).
+- **Quản lý Session:** Sử dụng `HttpServletRequest.getSession()`. Cookie `JSESSIONID` bắt buộc phải được set cờ `HttpOnly` và `Secure` (nếu chạy HTTPS).
+- **Bảo vệ Endpoint (Authorization):** Bắt buộc phải tạo một `AuthFilter.java` (implements `javax.servlet.Filter`) để chặn các request chưa đăng nhập truy cập vào các trang JSP nhạy cảm.
+
+## 4. Lý do (Rationale)
+- Việc sử dụng `argon2id` đáp ứng đúng tiêu chuẩn mã hóa bảo mật hiện đại nhất được định nghĩa trong `business.md` của dự án.
+- Sử dụng `HttpSession` truyền thống hoàn toàn phù hợp và tự nhiên với View Engine là JSP. Controller (Servlet) có thể dễ dàng đẩy dữ liệu user vào `sessionScope` để JSTL (như `<c:if test="${not empty sessionScope.user}">`) xử lý hiển thị giao diện.
+- Tránh được sự cồng kềnh (over-engineering) nếu cố nhồi nhét JWT vào hệ thống JSP thuần.
+
+## 5. Hậu quả & Hành động tiếp theo (Consequences)
+- **Thư viện:** Cần tải file `.jar` hỗ trợ Argon2 cho Java (ví dụ: thư viện `argon2-jvm`) vào thư mục `WEB-INF/lib/` và khai báo classpath trong `build.xml` của Apache Ant.
+- **AI Rule:** Bất kỳ Servlet nào thực hiện thao tác thay đổi dữ liệu (POST, PUT, DELETE) đều phải đi qua `AuthFilter` để kiểm tra quyền hợp lệ trước khi thực thi logic nghiệp vụ.
